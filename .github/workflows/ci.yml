@@ -1,0 +1,28 @@
+name: macOS
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Check metadata and shell scripts
+        run: |
+          plutil -lint Resources/Info.plist Resources/*.lproj/Localizable.strings
+          for script in Scripts/*.sh Tests/*.sh; do /bin/bash -n "$script"; done
+      - name: Run unit tests
+        run: make test
+      - name: Build both architectures without a distribution key
+        run: |
+          make adapter .build/AppIcon.icns
+          bash Scripts/universal.sh

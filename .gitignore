@@ -1,0 +1,22 @@
+.build/
+.swiftpm/
+build/
+.DS_Store
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+*.cer
+*.mobileprovision
+*.provisionprofile
+*.dmg
+*.dSYM/
+*.xcuserstate
+xcuserdata/
+__pycache__/
+
+# Local design history for the original prototype
+/PROJECT.md
