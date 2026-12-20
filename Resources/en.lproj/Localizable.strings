@@ -39,7 +39,11 @@
 "After connecting a trackpad, turn this feature off and on." = "After connecting a trackpad, turn this feature off and on.";
 "Open a player and remember it for Play/Pause." = "Open a player and remember it for Play/Pause.";
 "Play/Pause opens this app when the key is free." = "Play/Pause opens this app when the key is free.";
-"Utilities" = "Utilities";
+"Controls" = "Controls";
+"Text" = "Text";
+"System" = "System";
+"Enabled" = "Enabled";
+"Disabled" = "Disabled";
 "Version %@" = "Version %@";
 "Quit" = "Quit";
 "Mouse" = "Mouse";

@@ -31,6 +31,20 @@ enum SettingsSection: String, CaseIterable {
         }
     }
 
+    var tint: Color {
+        switch self {
+        case .trackpad: .teal
+        case .mouse: .blue
+        case .keyboard: .orange
+        case .layout: .indigo
+        case .clipboard: .pink
+        case .links: .green
+        case .media: .purple
+        case .windows: .cyan
+        case .general: .gray
+        }
+    }
+
     // Keep existing keyboard shortcuts independent of the visual order.
     var shortcut: String {
         switch self {
@@ -62,16 +76,12 @@ struct SettingsSidebar: View {
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }
-            .padding(.leading, 3).padding(.bottom, 10)
-
-            Text(tr("Utilities")).font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(.secondary).padding(.leading, 11).padding(.bottom, 2)
-                .accessibilityAddTraits(.isHeader)
-            ForEach(SettingsSection.allCases.filter { $0 != .general }, id: \.self) { section in
-                navigationRow(section)
-            }
-            Spacer(minLength: 10)
-            Divider().padding(.horizontal, 7).padding(.bottom, 6)
+            .padding(.leading, 3)
+            group(tr("Controls"), [.trackpad, .mouse, .keyboard])
+            group(tr("Text"), [.layout, .clipboard, .links])
+            group(tr("System"), [.media, .windows])
+            Spacer(minLength: 4)
+            Divider().padding(.horizontal, 7).padding(.bottom, 2)
             navigationRow(.general)
             Button { (NSApp.keyWindow as? AppWindow)?.confirmQuit() } label: {
                 row(tr("Quit"), symbol: "power", selected: false)
@@ -92,28 +102,62 @@ struct SettingsSidebar: View {
         }
     }
 
+    private func group(_ title: String, _ sections: [SettingsSection]) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(title).font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(.secondary).padding(.leading, 10).padding(.vertical, 3)
+                .accessibilityAddTraits(.isHeader)
+            ForEach(sections, id: \.self) { section in
+                navigationRow(section)
+            }
+        }
+    }
+
+    private func enabled(_ section: SettingsSection) -> Bool? {
+        switch section {
+        case .media: model.mediaEnabled
+        case .trackpad: model.middleEnabled
+        case .mouse: !model.tools.enabled.isDisjoint(with: [.wheel, .linear])
+        case .keyboard: model.tools.remaining > 0
+        case .layout: model.tools.enabled.contains(.layout)
+        case .clipboard: model.tools.enabled.contains(.paste)
+        case .links: model.tools.enabled.contains(.links)
+        case .windows: model.tools.enabled.contains(.dock)
+        case .general: nil
+        }
+    }
+
     private func navigationRow(_ section: SettingsSection) -> some View {
         let selected = model.section == section
+        let on = enabled(section)
         return Button { model.section = section } label: {
-            row(section.title, symbol: section.symbol, selected: selected)
+            row(section.title, symbol: section.symbol, selected: selected, tint: section.tint, on: on == true)
         }
         .buttonStyle(SidebarButtonStyle())
         .accessibilityAddTraits(selected ? .isSelected : [])
+        .accessibilityValue(Text(on.map { tr($0 ? "Enabled" : "Disabled") } ?? ""))
         .help(section.title + "  ⌘" + section.shortcut)
     }
 
-    private func row(_ title: String, symbol: String, selected: Bool) -> some View {
+    private func row(_ title: String, symbol: String, selected: Bool, tint: Color? = nil, on: Bool = false) -> some View {
         HStack(spacing: 9) {
             Image(systemName: symbol)
-                .font(.system(size: 14, weight: .medium))
-                .frame(width: 18)
-                .foregroundStyle(selected ? Color.white : Color.secondary)
+                .resizable().scaledToFit()
+                .frame(width: 14, height: 14)
+                .foregroundStyle(tint == nil ? Color.secondary : .white)
+                .frame(width: 20, height: 20)
+                .background((tint ?? .clear).gradient, in: .rect(cornerRadius: 5))
                 .accessibilityHidden(true)
             Text(title).font(.system(size: 13, weight: selected ? .semibold : .regular))
+            Spacer(minLength: 0)
+            if on {
+                Circle().fill(selected ? Color.white : .green)
+                    .frame(width: 6, height: 6).accessibilityHidden(true)
+            }
         }
         .foregroundStyle(selected ? Color.white : Color.primary)
         .padding(.horizontal, 10)
-        .frame(maxWidth: .infinity, minHeight: 30, alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: 28, alignment: .leading)
         .background(selected ? Color.accentColor : .clear, in: .rect(cornerRadius: 10))
         .contentShape(.rect(cornerRadius: 10))
     }

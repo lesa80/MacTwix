@@ -39,7 +39,11 @@
 "After connecting a trackpad, turn this feature off and on." = "Подключите трекпад и включите функцию заново.";
 "Open a player and remember it for Play/Pause." = "Откроем плеер и запомним выбор для ⏯.";
 "Play/Pause opens this app when the key is free." = "Клавиша ⏯ откроет плеер, когда будет свободна.";
-"Utilities" = "Утилиты";
+"Controls" = "Управление";
+"Text" = "Текст";
+"System" = "Система";
+"Enabled" = "Включено";
+"Disabled" = "Выключено";
 "Version %@" = "Версия %@";
 "Quit" = "Выйти";
 "Mouse" = "Мышь";

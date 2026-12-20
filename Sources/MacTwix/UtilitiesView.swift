@@ -51,7 +51,7 @@ struct UtilitiesView: View {
             SettingsSidebar(model: model)
             detail
         }
-        .frame(height: 422)
+        .frame(height: 438)
         .modifier(WindowSurface(width: 644))
         .onChange(of: model.middleEnabled) { model.clicks = 0 }
     }
