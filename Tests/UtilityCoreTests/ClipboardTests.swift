@@ -50,3 +50,84 @@ import Testing
         if type != .html { #expect(!clipboard.stagePlainText()) }
     }
 }
+
+@MainActor
+@Test func layoutUsesReadableSelectionWithoutCopy() async throws {
+    let board = NSPasteboard.withUniqueName()
+    defer { board.releaseGlobally() }
+    let clipboard = ClipboardTools(board: board)
+    let rich = NSPasteboardItem()
+    rich.setString("original", forType: .string)
+    rich.setString("<b>original</b>", forType: .html)
+    try #require(board.writeObjects([rich]))
+    let staged = await clipboard.stageCorrection(selection: "Ghbdtn!", requestCopy: {
+        Issue.record("Copy is unnecessary when a selection is readable")
+        return false
+    }, stillFocused: { true })
+    try #require(staged)
+    #expect(board.string(forType: .string) == "Привет!")
+    clipboard.restore()
+    #expect(board.string(forType: .html) == "<b>original</b>")
+    #expect(board.string(forType: .string) == "original")
+}
+
+@MainActor
+@Test func layoutCopiesOnceThenRestores() async throws {
+    let board = NSPasteboard.withUniqueName()
+    defer { board.releaseGlobally() }
+    let clipboard = ClipboardTools(board: board)
+    board.setString("original", forType: .string)
+    let staged = await clipboard.stageCorrection(selection: nil, requestCopy: {
+        Task { @MainActor in
+            board.clearContents()
+            board.setString("Руддщ", forType: .string)
+        }
+        return true
+    }, stillFocused: { true })
+    try #require(staged)
+    #expect(board.string(forType: .string) == "Hello")
+    board.clearContents()
+    board.setString("newer", forType: .string)
+    clipboard.restore()
+    #expect(board.string(forType: .string) == "newer")
+}
+
+@MainActor
+@Test func layoutRefusesStaleClipboard() async {
+    let board = NSPasteboard.withUniqueName()
+    defer { board.releaseGlobally() }
+    let clipboard = ClipboardTools(board: board)
+    board.setString("stale", forType: .string)
+    let staged = await clipboard.stageCorrection(selection: nil, requestCopy: { true }, stillFocused: { true })
+    #expect(!staged)
+    #expect(board.string(forType: .string) == "stale")
+}
+
+@MainActor
+@Test func layoutAbortsOnFocusChange() async {
+    let board = NSPasteboard.withUniqueName()
+    defer { board.releaseGlobally() }
+    let clipboard = ClipboardTools(board: board)
+    board.setString("original", forType: .string)
+    var focused = true
+    let staged = await clipboard.stageCorrection(selection: nil, requestCopy: {
+        board.clearContents()
+        board.setString("Ghbdtn", forType: .string)
+        focused = false
+        return true
+    }, stillFocused: { focused })
+    #expect(!staged)
+    #expect(board.string(forType: .string) == "original")
+}
+
+@MainActor
+@Test func layoutWorksWithEmptyClipboard() async {
+    let board = NSPasteboard.withUniqueName()
+    defer { board.releaseGlobally() }
+    board.clearContents()
+    let clipboard = ClipboardTools(board: board)
+    let staged = await clipboard.stageCorrection(selection: "Ghbdtn", requestCopy: { false }, stillFocused: { true })
+    #expect(staged)
+    clipboard.restore()
+    #expect(board.string(forType: .string) == nil)
+}

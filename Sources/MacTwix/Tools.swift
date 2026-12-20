@@ -101,7 +101,7 @@ final class Tools {
         invalidateTap()
         for action in HotKeys.Action.allCases { _ = hotKeys.set(action, enabled: false) }
         text.clipboard.watchLinks(false)
-        text.clipboard.restore()
+        text.stop()
         _ = mouse.setLinear(false)
     }
 
