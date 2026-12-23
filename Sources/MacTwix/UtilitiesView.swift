@@ -94,7 +94,7 @@ struct UtilitiesView: View {
                 case .keyboard:
                     cleaning
                 case .layout:
-                    tool(.layout, "globe", .indigo, "Correct selection", "Russian (Apple) ↔ English (US)")
+                    tool(.layout, "globe", .indigo, "Correct word or selection", "Russian (Apple) ↔ English (US)")
                     Divider()
                     shortcut("R")
                 case .clipboard:
@@ -293,7 +293,7 @@ struct UtilitiesView: View {
         case .keyboard:
             hint(tr("Switching apps or closing this window unlocks the keyboard. Power and system keys may still work."))
         case .layout:
-            hint(tr("Select text such as Ghbdtn and use the shortcut to get Привет. Requires an editable selection."))
+            hint(tr("Place the cursor in Ghbdtn and press the shortcut to get Привет. Select text to correct several words."))
         case .clipboard:
             hint(tr("MacTwix restores the original formatting on the clipboard after pasting."))
         case .links:

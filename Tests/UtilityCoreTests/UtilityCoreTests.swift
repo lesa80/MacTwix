@@ -1,3 +1,4 @@
+import Foundation
 import CoreGraphics
 import Testing
 @testable import UtilityCore
@@ -47,4 +48,17 @@ import Testing
     #expect(!click.matches(pid: 13, point: .zero, time: 110))
     #expect(!click.matches(pid: 12, point: CGPoint(x: 5, y: 0), time: 110))
     #expect(!click.matches(pid: 12, point: .zero, time: 600_000_000))
+}
+
+@Test func wordAtInsertionPoint() {
+    let text = "🙂 Ghbdtn,  Руддщ!"
+    for offset in [3, 6, 9] {
+        #expect(LayoutFix.word(in: text, at: offset) == NSRange(location: 3, length: 6))
+    }
+    #expect(LayoutFix.word(in: text, at: 14) == NSRange(location: 12, length: 5))
+    for offset in [-1, 0, 10, 11, 18, 19] {
+        #expect(LayoutFix.word(in: text, at: offset) == nil)
+    }
+    #expect(LayoutFix.word(in: "Ghbdtn", at: 6) == NSRange(location: 0, length: 6))
+    #expect(LayoutFix.word(in: "", at: 0) == nil)
 }

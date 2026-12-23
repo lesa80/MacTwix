@@ -91,8 +91,8 @@ final class TextActions {
 
     private func correct(app: NSRunningApplication, target: AXUIElement, focused: AXUIElement?) async -> Bool {
         let window: AXUIElement? = axValue(target, kAXFocusedWindowAttribute)
-        let range: AXValue? = focused.flatMap { axValue($0, kAXSelectedTextRangeAttribute) }
-        let selection: String? = focused.flatMap { axValue($0, kAXSelectedTextAttribute) }
+        var range: AXValue? = focused.flatMap { axValue($0, kAXSelectedTextRangeAttribute) }
+        var selection: String? = focused.flatMap { axValue($0, kAXSelectedTextAttribute) }
             .flatMap { (value: String) in value.isEmpty ? nil : value }
 
         func stillFocused() -> Bool {
@@ -107,13 +107,42 @@ final class TextActions {
             return true
         }
 
-        // An editor can copy a whole line when nothing is selected.
-        if let range, AXValueGetType(range) == .cfRange {
-            var span = CFRange()
-            if AXValueGetValue(range, .cfRange, &span), span.length == 0 { return false }
-        }
         if let focused, let role: String = axValue(focused, kAXRoleAttribute),
            [kAXStaticTextRole, kAXButtonRole, kAXMenuItemRole, kAXRowRole].contains(role) { return false }
+
+        var originalCaret: AXValue?
+        var committed = false
+        defer {
+            if !committed, let focused, let originalCaret, stillFocused() {
+                AXUIElementSetAttributeValue(focused, kAXSelectedTextRangeAttribute as CFString, originalCaret)
+            }
+        }
+        // Never ask an editor to copy at an empty caret. Some copy the entire line.
+        if let focused, let current = range {
+            var span = CFRange()
+            guard AXValueGetType(current) == .cfRange, AXValueGetValue(current, .cfRange, &span),
+                  span.location >= 0, span.length >= 0 else { return false }
+            if span.length == 0 {
+                guard selection == nil, let word = wordAtCaret(focused, span.location),
+                      LayoutFix.convert(word.text) != word.text, stillFocused(),
+                      AXUIElementSetAttributeValue(focused, kAXSelectedTextRangeAttribute as CFString,
+                                                   word.range) == .success else { return false }
+                originalCaret = current
+                // Web editors can publish the new selection asynchronously.
+                for _ in 0..<12 {
+                    guard !Task.isCancelled, app.isActive else { return false }
+                    let currentRange: AXValue? = axValue(focused, kAXSelectedTextRangeAttribute)
+                    guard currentRange == current || currentRange == word.range else { return false }
+                    if currentRange == word.range,
+                       axValue(focused, kAXSelectedTextAttribute) == word.text { break }
+                    try? await Task.sleep(for: .milliseconds(15))
+                }
+                range = word.range
+                guard stillFocused() else { return false }
+                selection = axValue(focused, kAXSelectedTextAttribute)
+                guard selection == word.text else { return false }
+            }
+        }
 
         if let focused, let selection {
             guard selection.utf8.count <= 256_000 else { return false }
@@ -123,7 +152,18 @@ final class TextActions {
             let key = kAXSelectedTextAttribute as CFString
             if AXUIElementIsAttributeSettable(focused, key, &writable) == .success && writable.boolValue {
                 let result = AXUIElementSetAttributeValue(focused, key, changed as CFString)
-                if result == .success { return true }
+                if result == .success {
+                    // Some editors acknowledge the AX write but leave the original
+                    // selection intact. Retry via paste only if nothing has changed.
+                    if range == nil { committed = true; return true }
+                    for _ in 0..<5 {
+                        try? await Task.sleep(for: .milliseconds(35))
+                        if !stillFocused() {
+                            committed = true
+                            return true
+                        }
+                    }
+                }
                 // A timeout can mean the editor is still applying the edit.
                 if result == .cannotComplete { return false }
             }
@@ -133,7 +173,43 @@ final class TextActions {
             self.sendCommand(kVK_ANSI_C, to: app)
         }, stillFocused: stillFocused) else { return false }
         guard stillFocused() else { clipboard.restore(); return false }
-        return paste(in: app)
+        committed = paste(in: app)
+        return committed
+    }
+
+    private func wordAtCaret(_ field: AXUIElement, _ caret: Int) -> (range: AXValue, text: String)? {
+        let count: Int? = axValue(field, kAXNumberOfCharactersAttribute)
+        let start: Int
+        let text: String
+        if let count, caret <= count,
+           let context = contextAroundCaret(field, caret, count: count) {
+            start = max(0, caret - 512)
+            text = context
+        } else {
+            guard (count ?? 0) <= 256_000, let value: String = axValue(field, kAXValueAttribute),
+                  value.utf16.count <= 256_000, count == nil || count == value.utf16.count else { return nil }
+            start = 0
+            text = value
+        }
+        // Reject words clipped by the context window.
+        guard let word = LayoutFix.word(in: text, at: caret - start),
+              start == 0 || word.location > 0,
+              NSMaxRange(word) < text.utf16.count || start + text.utf16.count == (count ?? text.utf16.count)
+        else { return nil }
+        var span = CFRange(location: start + word.location, length: word.length)
+        guard let range = AXValueCreate(.cfRange, &span) else { return nil }
+        return (range, (text as NSString).substring(with: word))
+    }
+
+    private func contextAroundCaret(_ field: AXUIElement, _ caret: Int, count: Int) -> String? {
+        let start = max(0, caret - 512)
+        var span = CFRange(location: start, length: caret - start + min(512, count - caret))
+        var result: CFTypeRef?
+        guard let parameter = AXValueCreate(.cfRange, &span),
+              AXUIElementCopyParameterizedAttributeValue(field, kAXStringForRangeParameterizedAttribute as CFString,
+                                                        parameter, &result) == .success,
+              let context = result as? String, context.utf16.count == span.length else { return nil }
+        return context
     }
 
     private func paste(in app: NSRunningApplication) -> Bool {

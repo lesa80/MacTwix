@@ -56,7 +56,7 @@
 "Invert horizontal and vertical scrolling." = "По горизонтали и вертикали.";
 "Disable acceleration" = "Отключить ускорение";
 "Keep pointer speed consistent." = "Постоянная скорость указателя.";
-"Correct selection" = "Исправлять выделение";
+"Correct word or selection" = "Исправлять слово или выделение";
 "Russian (Apple) ↔ English (US)" = "Русская (Apple) ↔ Английская (США)";
 "Paste plain text" = "Вставка без стилей";
 "Remove fonts, colors and styles." = "Без исходного шрифта и цвета.";
@@ -80,7 +80,7 @@
 "The mouse and trackpad stay available." = "Мышь и трекпад продолжат работать.";
 "Continuous scrolling and trackpad gestures are unchanged." = "Плавная прокрутка и жесты трекпада работают как обычно.";
 "Switching apps or closing this window unlocks the keyboard. Power and system keys may still work." = "Смена приложения или закрытие окна снимет блокировку. Кнопка питания и системные клавиши могут срабатывать.";
-"Select text such as Ghbdtn and use the shortcut to get Привет. Requires an editable selection." = "Выделите Ghbdtn в редактируемом поле и нажмите сочетание клавиш. Получится «Привет».";
+"Place the cursor in Ghbdtn and press the shortcut to get Привет. Select text to correct several words." = "Поставьте курсор в Ghbdtn и нажмите ⌃⌘R. Получится «Привет». Чтобы исправить несколько слов, выделите их.";
 "MacTwix restores the original formatting on the clipboard after pasting." = "После вставки MacTwix восстановит исходное форматирование в буфере обмена.";
 "Checks new copies locally. Skips signed links it recognizes, files and rich text." = "Проверка происходит на Mac. Файлы, форматированный текст и ссылки с распознанной подписью пропускаются.";
 "Full-screen windows, drags and clicks with modifier keys are ignored." = "Не срабатывает в полноэкранном режиме, при перетаскивании и кликах с зажатыми клавишами-модификаторами.";

@@ -56,7 +56,7 @@
 "Invert horizontal and vertical scrolling." = "Invert horizontal and vertical scrolling.";
 "Disable acceleration" = "Disable acceleration";
 "Keep pointer speed consistent." = "Keep pointer speed consistent.";
-"Correct selection" = "Correct selection";
+"Correct word or selection" = "Correct word or selection";
 "Russian (Apple) ↔ English (US)" = "Russian (Apple) ↔ English (US)";
 "Paste plain text" = "Paste plain text";
 "Remove fonts, colors and styles." = "Remove fonts, colors and styles.";
@@ -80,7 +80,7 @@
 "The mouse and trackpad stay available." = "The mouse and trackpad stay available.";
 "Continuous scrolling and trackpad gestures are unchanged." = "Continuous scrolling and trackpad gestures are unchanged.";
 "Switching apps or closing this window unlocks the keyboard. Power and system keys may still work." = "Switching apps or closing this window unlocks the keyboard. Power and system keys may still work.";
-"Select text such as Ghbdtn and use the shortcut to get Привет. Requires an editable selection." = "Select text such as Ghbdtn and use the shortcut to get Привет. Requires an editable selection.";
+"Place the cursor in Ghbdtn and press the shortcut to get Привет. Select text to correct several words." = "Place the cursor in Ghbdtn and press the shortcut to get Привет. Select text to correct several words.";
 "MacTwix restores the original formatting on the clipboard after pasting." = "MacTwix restores the original formatting on the clipboard after pasting.";
 "Checks new copies locally. Skips signed links it recognizes, files and rich text." = "Checks new copies locally. Skips signed links it recognizes, files and rich text.";
 "Full-screen windows, drags and clicks with modifier keys are ignored." = "Full-screen windows, drags and clicks with modifier keys are ignored.";

@@ -7,6 +7,17 @@ public enum LayoutFix {
     private static let toRussian = Dictionary(uniqueKeysWithValues: zip(latin, russian))
     private static let toLatin = Dictionary(uniqueKeysWithValues: zip(russian, latin))
 
+    // Accessibility reports UTF-16 offsets, including for text before the word.
+    public static func word(in text: String, at offset: Int) -> NSRange? {
+        guard offset >= 0, offset <= text.utf16.count else { return nil }
+        for match in text.matches(of: /[\p{L}\p{M}\p{Nd}_]+/) {
+            let span = NSRange(match.range, in: text)
+            if span.location > offset { break }
+            if NSMaxRange(span) >= offset { return span }
+        }
+        return nil
+    }
+
     public static func convert(_ input: String) -> String {
         var score = 0
         for c in input where c.isLetter {
