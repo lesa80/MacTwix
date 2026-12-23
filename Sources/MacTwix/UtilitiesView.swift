@@ -13,6 +13,7 @@ final class UtilitiesModel {
         }
     }
     let tools = Tools()
+    let updater = Updater()
     var clicks = 0
     var loginStatus = SMAppService.Status.notRegistered
     var mediaEnabled = false
@@ -77,6 +78,8 @@ struct UtilitiesView: View {
                             model.loginEnabled, toggleLogin)
                     Divider()
                     permission
+                    Divider()
+                    updates
                 case .media:
                     setting("playpause.fill", .indigo, tr("Play/Pause key"), tr("Open the player when the key is free."),
                             model.mediaEnabled, toggleMedia)
@@ -212,6 +215,21 @@ struct UtilitiesView: View {
             label(title, detail)
             Toggle(title, isOn: Binding(get: { enabled }, set: { if $0 != enabled { toggle() } }))
                 .labelsHidden().toggleStyle(.switch)
+        }.frame(height: 74)
+    }
+
+    private var updates: some View {
+        let updater = model.updater
+        return HStack(spacing: 12) {
+            icon("arrow.triangle.2.circlepath", .indigo)
+            label(tr("Updates"), updater.status)
+            if updater.busy {
+                ProgressView().controlSize(.small)
+            } else if updater.release != nil {
+                Button(tr("Update"), action: updater.perform).buttonStyle(.glassProminent)
+            } else {
+                Button(tr("Check"), action: updater.perform).buttonStyle(.link)
+            }
         }.frame(height: 74)
     }
 

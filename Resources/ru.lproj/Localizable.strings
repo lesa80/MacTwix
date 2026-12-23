@@ -92,4 +92,15 @@
 "Paste text using the style of the document you are editing." = "Вставляйте текст в стиле документа, с которым работаете.";
 "Automatically remove tracking parameters from a single URL copied to the clipboard." = "Автоматически удаляйте рекламные метки при копировании одной ссылки.";
 "Minimize a window with a second click on the app in the Dock." = "Сворачивайте окно повторным кликом по значку активного приложения в Dock.";
-"Manage startup and access to macOS features." = "Настройте запуск MacTwix и проверьте доступ к функциям macOS.";
+"Manage startup and access to macOS features." = "Настройте запуск, проверьте разрешения и обновления MacTwix.";
+
+"Updates" = "Обновления";
+"Check" = "Проверить";
+"Update" = "Обновить";
+"Check GitHub for updates." = "Проверка на GitHub";
+"Downloading and verifying…" = "Загрузка и проверка…";
+"Checking GitHub…" = "Проверяем GitHub…";
+"Version %@ • Restarts MacTwix" = "Версия %@ с перезапуском MacTwix";
+"MacTwix is up to date." = "Установлена последняя версия";
+"Could not check GitHub. Try again." = "GitHub недоступен. Повторите позже.";
+"Update failed. Check folder permissions or retry." = "Сбой обновления. Проверьте права на запись.";

@@ -10,6 +10,7 @@ vendor=Vendor/MediaRemoteAdapter
 mkdir -p "$contents"/{MacOS,Resources,Frameworks}
 cp "${1:?Expected executable}" "$contents/MacOS/MacTwix"
 cp Resources/Info.plist "$contents/"
+cp Scripts/prepare-update.sh "$contents/Resources/"
 cp -R Resources/*.lproj "$contents/Resources/"
 cp .build/AppIcon.icns "$vendor/bin/mediaremote-adapter.pl" "$contents/Resources/"
 cp "$vendor/LICENSE" "$contents/Resources/MediaRemoteAdapter-LICENSE.txt"

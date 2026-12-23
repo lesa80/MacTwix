@@ -92,4 +92,15 @@
 "Paste text using the style of the document you are editing." = "Paste text using the style of the document you are editing.";
 "Automatically remove tracking parameters from a single URL copied to the clipboard." = "Automatically remove tracking parameters from a single URL copied to the clipboard.";
 "Minimize a window with a second click on the app in the Dock." = "Minimize a window with a second click on the app in the Dock.";
-"Manage startup and access to macOS features." = "Manage startup and access to macOS features.";
+"Manage startup and access to macOS features." = "Manage startup, permissions and MacTwix updates.";
+
+"Updates" = "Updates";
+"Check" = "Check";
+"Update" = "Update";
+"Check GitHub for updates." = "Check GitHub for updates.";
+"Downloading and verifying…" = "Downloading and verifying…";
+"Checking GitHub…" = "Checking GitHub…";
+"Version %@ • Restarts MacTwix" = "Version %@ • Restarts MacTwix";
+"MacTwix is up to date." = "MacTwix is up to date.";
+"Could not check GitHub. Try again." = "Could not check GitHub. Try again.";
+"Update failed. Check folder permissions or retry." = "Update failed. Check folder permissions or retry.";
