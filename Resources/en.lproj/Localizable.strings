@@ -104,3 +104,10 @@
 "MacTwix is up to date." = "MacTwix is up to date.";
 "Could not check GitHub. Try again." = "Could not check GitHub. Try again.";
 "Update failed. Check folder permissions or retry." = "Update failed. Check folder permissions or retry.";
+
+"Manage windows and the space above the Dock." = "Manage windows and the space above the Dock.";
+"Fix Dock gap" = "Fix Dock gap";
+"Reclaim space left by a hidden Dock." = "Reclaim space left by a hidden Dock.";
+"Checks maximized windows on built-in and external displays. Requires a bottom Dock with auto-hide." = "Checks maximized windows on built-in and external displays. Requires a bottom Dock with auto-hide.";
+"Dock controls are unavailable on this Mac." = "Dock controls are unavailable on this Mac.";
+"If a gap persists, MacTwix shows the Dock for one second and restores auto-hide." = "If a gap persists, MacTwix shows the Dock for one second and restores auto-hide.";

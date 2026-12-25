@@ -25,6 +25,7 @@ final class App: NSObject, NSApplicationDelegate {
         access: { [weak self] in self?.openAccess() }))
     private var status: NSStatusItem!
     private var permissionCheck: Timer?
+    private var terminationSignals: [DispatchSourceSignal] = []
     private var launching = false
     private var choosingFile = false
     private var choosingForLaunch = false
@@ -40,6 +41,14 @@ final class App: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // Run applicationWillTerminate even if an update interrupts a Dock repair.
+        terminationSignals = [SIGTERM, SIGINT].map { number in
+            signal(number, { _ in })
+            let source = DispatchSource.makeSignalSource(signal: number, queue: .main)
+            source.setEventHandler { NSApp.terminate(nil) }
+            source.resume()
+            return source
+        }
         NSApp.setActivationPolicy(.accessory)
         panel.level = .floating
         status = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)

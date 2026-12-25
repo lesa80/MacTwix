@@ -104,3 +104,10 @@
 "MacTwix is up to date." = "Установлена последняя версия";
 "Could not check GitHub. Try again." = "GitHub недоступен. Повторите позже.";
 "Update failed. Check folder permissions or retry." = "Сбой обновления. Проверьте права на запись.";
+
+"Manage windows and the space above the Dock." = "Управление окнами и рабочей областью над Dock.";
+"Fix Dock gap" = "Убирать отступ под окнами";
+"Reclaim space left by a hidden Dock." = "Если скрытый Dock оставляет пустую полосу.";
+"Checks maximized windows on built-in and external displays. Requires a bottom Dock with auto-hide." = "Проверяет развёрнутые окна на встроенном и внешних экранах. Dock внизу, автоскрытие включено.";
+"Dock controls are unavailable on this Mac." = "Управление Dock недоступно на этом Mac.";
+"If a gap persists, MacTwix shows the Dock for one second and restores auto-hide." = "Если отступ сохраняется, MacTwix на секунду покажет Dock и вернёт автоскрытие.";

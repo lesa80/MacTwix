@@ -111,7 +111,9 @@ struct UtilitiesView: View {
                 case .windows:
                     tool(.dock, "dock.rectangle", .blue, "Minimize from Dock", "Click the active app’s icon again.")
                     Divider()
-                    Label(tr("Only the focused window is minimized."), systemImage: "macwindow")
+                    tool(.dockGap, "rectangle.bottomthird.inset.filled", .indigo, "Fix Dock gap", "Reclaim space left by a hidden Dock.")
+                    Divider()
+                    Label(tr("Checks maximized windows on built-in and external displays. Requires a bottom Dock with auto-hide."), systemImage: "display")
                         .font(.callout).foregroundStyle(.secondary).frame(maxWidth: .infinity, minHeight: 74, alignment: .leading)
                 }
             }
@@ -134,6 +136,7 @@ struct UtilitiesView: View {
     private var issue: String? {
         switch model.section {
         case .keyboard where tools.cleaningFailed: tr("Cannot pause input. Close secure fields and try again.")
+        case .windows where tools.failed.contains(.dockGap): tr("Dock controls are unavailable on this Mac.")
         case .mouse where tools.failed.contains(.linear): tr("Could not change acceleration. Check your mouse settings.")
         case .mouse where tools.failed.contains(.wheel), .windows where tools.failed.contains(.dock):
             tr("Input monitoring is unavailable. Try again.")
@@ -317,7 +320,7 @@ struct UtilitiesView: View {
         case .links:
             hint(tr("Checks new copies locally. Skips signed links it recognizes, files and rich text."))
         case .windows:
-            hint(tr("Full-screen windows, drags and clicks with modifier keys are ignored."))
+            hint(tr("If a gap persists, MacTwix shows the Dock for one second and restores auto-hide."))
         case .general:
             if model.loginStatus == .requiresApproval {
                 Button(tr("Approve in Login Items…"), action: SMAppService.openSystemSettingsLoginItems)

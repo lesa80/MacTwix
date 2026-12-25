@@ -122,7 +122,7 @@ struct SettingsSidebar: View {
         case .layout: model.tools.enabled.contains(.layout)
         case .clipboard: model.tools.enabled.contains(.paste)
         case .links: model.tools.enabled.contains(.links)
-        case .windows: model.tools.enabled.contains(.dock)
+        case .windows: !model.tools.enabled.isDisjoint(with: [.dock, .dockGap])
         case .general: nil
         }
     }
@@ -187,7 +187,7 @@ extension SettingsSection {
         case .layout: tr("Fix text typed with the wrong keyboard layout without retyping it.")
         case .clipboard: tr("Paste text using the style of the document you are editing.")
         case .links: tr("Automatically remove tracking parameters from a single URL copied to the clipboard.")
-        case .windows: tr("Minimize a window with a second click on the app in the Dock.")
+        case .windows: tr("Manage windows and the space above the Dock.")
         case .general: tr("Manage startup and access to macOS features.")
         }
     }
