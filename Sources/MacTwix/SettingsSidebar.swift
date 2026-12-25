@@ -122,7 +122,7 @@ struct SettingsSidebar: View {
         case .layout: model.tools.enabled.contains(.layout)
         case .clipboard: model.tools.enabled.contains(.paste)
         case .links: model.tools.enabled.contains(.links)
-        case .windows: !model.tools.enabled.isDisjoint(with: [.dock, .dockGap])
+        case .windows: !model.tools.enabled.isDisjoint(with: [.dock, .dockGap, .autoQuit])
         case .general: nil
         }
     }

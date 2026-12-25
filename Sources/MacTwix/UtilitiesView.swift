@@ -12,6 +12,7 @@ final class UtilitiesModel {
             UserDefaults.standard.set(section.rawValue, forKey: "settingsTab")
         }
     }
+    var exceptionList: ExceptionList?
     let tools = Tools()
     let updater = Updater()
     var clicks = 0
@@ -50,10 +51,13 @@ struct UtilitiesView: View {
     var body: some View {
         HStack(spacing: 0) {
             SettingsSidebar(model: model)
-            detail
+            if let list = model.exceptionList, model.section == .windows {
+                QuitExceptions(autoQuit: tools.autoQuit, list: list) { model.exceptionList = nil }
+            } else { detail }
         }
         .frame(height: 438)
         .modifier(WindowSurface(width: 644))
+        .onChange(of: model.section) { model.exceptionList = nil }
         .onChange(of: model.middleEnabled) { model.clicks = 0 }
     }
 
@@ -113,8 +117,21 @@ struct UtilitiesView: View {
                     Divider()
                     tool(.dockGap, "rectangle.bottomthird.inset.filled", .indigo, "Fix Dock gap", "Reclaim space left by a hidden Dock.")
                     Divider()
-                    Label(tr("Checks maximized windows on built-in and external displays. Requires a bottom Dock with auto-hide."), systemImage: "display")
-                        .font(.callout).foregroundStyle(.secondary).frame(maxWidth: .infinity, minHeight: 74, alignment: .leading)
+                    VStack(alignment: .leading, spacing: -10) {
+                        tool(.autoQuit, "xmark.app.fill", .orange, "Quit after last window", "Quit apps when their last window closes.")
+                        Button { model.exceptionList = ExceptionList() } label: {
+                            HStack(spacing: 5) {
+                                Text(tr("Exceptions"))
+                                if !tools.autoQuit.exceptions.isEmpty {
+                                    Text("(\(tools.autoQuit.exceptions.count))")
+                                }
+                                Image(systemName: "chevron.right").font(.caption)
+                            }
+                        }
+                        .buttonStyle(.link)
+                        .padding(.leading, 44)
+                        .padding(.bottom, 14)
+                    }
                 }
             }
             .padding(.horizontal, 16)
@@ -320,7 +337,7 @@ struct UtilitiesView: View {
         case .links:
             hint(tr("Checks new copies locally. Skips signed links it recognizes, files and rich text."))
         case .windows:
-            hint(tr("If a gap persists, MacTwix shows the Dock for one second and restores auto-hide."))
+            EmptyView()
         case .general:
             if model.loginStatus == .requiresApproval {
                 Button(tr("Approve in Login Items…"), action: SMAppService.openSystemSettingsLoginItems)

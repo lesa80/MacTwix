@@ -154,7 +154,10 @@ final class App: NSObject, NSApplicationDelegate {
         if panel.isVisible { panel.close() }
         refresh()
         utilities.player = Player.saved
-        if !settings.isVisible { utilities.clicks = 0 }
+        if !settings.isVisible {
+            utilities.clicks = 0
+            utilities.exceptionList = nil
+        }
         settings.present()
     }
 

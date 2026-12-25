@@ -111,3 +111,11 @@
 "Checks maximized windows on built-in and external displays. Requires a bottom Dock with auto-hide." = "Проверяет развёрнутые окна на встроенном и внешних экранах. Dock внизу, автоскрытие включено.";
 "Dock controls are unavailable on this Mac." = "Управление Dock недоступно на этом Mac.";
 "If a gap persists, MacTwix shows the Dock for one second and restores auto-hide." = "Если отступ сохраняется, MacTwix на секунду покажет Dock и вернёт автоскрытие.";
+
+"Quit after last window" = "Автозавершение приложений";
+"Quit apps when their last window closes." = "При закрытии последнего окна.";
+"Refresh" = "Обновить список";
+"Exceptions" = "Исключения";
+"Turn on an exception to keep the app running after its last window closes. Applies to all its windows." = "Включите переключатель, чтобы приложение продолжало работать после закрытия всех его окон.";
+"No open windows" = "Нет открытых окон";
+"No available windows" = "Нет доступных окон";

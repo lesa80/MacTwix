@@ -111,3 +111,11 @@
 "Checks maximized windows on built-in and external displays. Requires a bottom Dock with auto-hide." = "Checks maximized windows on built-in and external displays. Requires a bottom Dock with auto-hide.";
 "Dock controls are unavailable on this Mac." = "Dock controls are unavailable on this Mac.";
 "If a gap persists, MacTwix shows the Dock for one second and restores auto-hide." = "If a gap persists, MacTwix shows the Dock for one second and restores auto-hide.";
+
+"Quit after last window" = "Quit after last window";
+"Quit apps when their last window closes." = "Quit apps when their last window closes.";
+"Refresh" = "Refresh";
+"Exceptions" = "Exceptions";
+"Turn on an exception to keep the app running after its last window closes. Applies to all its windows." = "Turn on an exception to keep the app running after its last window closes. Applies to all its windows.";
+"No open windows" = "No open windows";
+"No available windows" = "No available windows";

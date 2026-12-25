@@ -4,7 +4,7 @@ import Observation
 import UtilityCore
 
 enum Feature: String, CaseIterable {
-    case layout, paste, links, dock, dockGap, wheel, linear
+    case layout, paste, links, dock, dockGap, autoQuit, wheel, linear
     var key: String { "tool." + rawValue }
     var requiresAccess: Bool { self != .links && self != .linear && self != .dockGap }
 }
@@ -19,6 +19,7 @@ final class Tools {
     @ObservationIgnored private let hotKeys = HotKeys()
     @ObservationIgnored private let text = TextActions()
     @ObservationIgnored private var mouse = MouseAcceleration()
+    let autoQuit = AutoQuit()
     @ObservationIgnored private let gap = DockGapGuard()
     @ObservationIgnored private var dock: DockClick?
     @ObservationIgnored private var tap: CFMachPort?
@@ -58,6 +59,7 @@ final class Tools {
         if !hotKeys.set(.layout, enabled: active.contains(.layout)) { failed.insert(.layout) }
         if !hotKeys.set(.paste, enabled: active.contains(.paste)) { failed.insert(.paste) }
         if !gap.monitor(enabled.contains(.dockGap)) { failed.insert(.dockGap) }
+        autoQuit.monitor(active.contains(.autoQuit))
         dock = active.contains(.dock) ? (dock ?? DockClick()) : nil
         updateTap()
     }
@@ -100,6 +102,7 @@ final class Tools {
     func stop() {
         cancelTimer()
         _ = gap.monitor(false)
+        autoQuit.monitor(false)
         dock = nil
         invalidateTap()
         for action in HotKeys.Action.allCases { _ = hotKeys.set(action, enabled: false) }
