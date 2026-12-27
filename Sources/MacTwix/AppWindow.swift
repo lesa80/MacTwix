@@ -89,7 +89,14 @@ final class SettingsWindow: AppWindow {
         displayContent(view)
     }
 
+    override func present() {
+        model.demoStart = Date()
+        model.presented = true
+        super.present()
+    }
+
     override func close() {
+        model.presented = false
         model.tools.finishCleaning()
         super.close()
     }

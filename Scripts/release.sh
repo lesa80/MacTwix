@@ -19,9 +19,15 @@ cp build/MacTwix.dmg build/release/
 sha=$(shasum -a 256 build/release/MacTwix.dmg | awk '{ print $1 }')
 sed -e "s|@REPO@|$repo|g" -e "s|@VERSION@|$version|g" -e "s|@SHA256@|$sha|g" \
     Scripts/install.sh > build/release/install.sh
+build=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$app/Info.plist")
+minimum=$(/usr/libexec/PlistBuddy -c 'Print :LSMinimumSystemVersion' "$app/Info.plist")
+[[ "$build" =~ ^[1-9][0-9]*$ && "$minimum" =~ ^[0-9]+(\.[0-9]+){0,2}$ ]]
 cd build/release
+cat > update.json <<EOF
+{"version":"$version","build":$build,"sha256":"$sha","minimumOS":"$minimum"}
+EOF
 chmod 755 install.sh
 bash -n install.sh
-shasum -a 256 MacTwix.dmg install.sh > SHA256SUMS
+shasum -a 256 MacTwix.dmg install.sh update.json > SHA256SUMS
 echo "MacTwix v$version for $repo"
 cat SHA256SUMS

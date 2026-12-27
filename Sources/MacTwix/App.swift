@@ -21,7 +21,6 @@ final class App: NSObject, NSApplicationDelegate {
         toggleLogin: { [weak self] in self?.toggleLogin() },
         choose: { [weak self] in self?.picker(launch: false) },
         openPlayer: { [weak self] in self?.openPlayer() },
-        about: { [weak self] in self?.about() },
         access: { [weak self] in self?.openAccess() }))
     private var status: NSStatusItem!
     private var permissionCheck: Timer?
@@ -38,6 +37,12 @@ final class App: NSObject, NSApplicationDelegate {
         let delegate = App()
         application.delegate = delegate
         withExtendedLifetime(delegate) { application.run() }
+    }
+
+    func application(_ application: NSApplication, open urls: [URL]) {
+        let option = CGEventSource.flagsState(.combinedSessionState).contains(.maskAlternate)
+        let choice = utilities.tools.browsers
+        DispatchQueue.main.async { choice.route(urls, option: option) }
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -57,6 +62,11 @@ final class App: NSObject, NSApplicationDelegate {
         status.button?.target = self
         status.button?.action = #selector(toggleUtilities)
         status.button?.sendAction(on: [.leftMouseDown, .rightMouseDown])
+        utilities.updater.availabilityChanged = { [weak self] available in
+            self?.status.button?.image = makeStatusIcon(updateAvailable: available)
+            self?.status.button?.toolTip = available ? tr("MacTwix update available") : "MacTwix"
+        }
+        utilities.updater.schedule()
         keys.monitor.onAvailabilityChange = { [weak self] ready in
             self?.utilities.mediaReady = ready
         }
@@ -127,11 +137,6 @@ final class App: NSObject, NSApplicationDelegate {
         }
     }
 
-    private func about() {
-        NSApp.activate(ignoringOtherApps: true)
-        NSApp.orderFrontStandardAboutPanel(nil)
-    }
-
     @objc private func toggleUtilities() {
         if !dismissUtilities() { showUtilities() }
     }
@@ -156,6 +161,7 @@ final class App: NSObject, NSApplicationDelegate {
         utilities.player = Player.saved
         if !settings.isVisible {
             utilities.clicks = 0
+            utilities.showBrowsers = false
             utilities.exceptionList = nil
         }
         settings.present()

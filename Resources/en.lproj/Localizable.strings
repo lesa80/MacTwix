@@ -5,7 +5,7 @@
 "Waiting for Now Playing" = "Waiting for Now Playing";
 "Approve in Login Items…" = "Approve in Login Items…";
 "Launch at login" = "Launch at login";
-"About MacTwix" = "About MacTwix";
+"About" = "About";
 "Quit MacTwix" = "Quit MacTwix";
 "Quit MacTwix?" = "Quit MacTwix?";
 "Your utilities will stop until you reopen MacTwix." = "Your utilities will stop until you reopen MacTwix.";
@@ -92,12 +92,12 @@
 "Paste text using the style of the document you are editing." = "Paste text using the style of the document you are editing.";
 "Automatically remove tracking parameters from a single URL copied to the clipboard." = "Automatically remove tracking parameters from a single URL copied to the clipboard.";
 "Minimize a window with a second click on the app in the Dock." = "Minimize a window with a second click on the app in the Dock.";
-"Manage startup and access to macOS features." = "Manage startup, permissions and MacTwix updates.";
+"Manage startup and access to macOS features." = "Manage startup and access to macOS features.";
 
 "Updates" = "Updates";
 "Check" = "Check";
 "Update" = "Update";
-"Check GitHub for updates." = "Check GitHub for updates.";
+"Check GitHub for updates." = "Stable releases from GitHub.";
 "Downloading and verifying…" = "Downloading and verifying…";
 "Checking GitHub…" = "Checking GitHub…";
 "Version %@ • Restarts MacTwix" = "Version %@ • Restarts MacTwix";
@@ -119,3 +119,32 @@
 "Turn on an exception to keep the app running after its last window closes. Applies to all its windows." = "Turn on an exception to keep the app running after its last window closes. Applies to all its windows.";
 "No open windows" = "No open windows";
 "No available windows" = "No available windows";
+
+"Eight utilities for the macOS menu bar." = "Eight utilities for the macOS menu bar.";
+"Version %@ (build %@)" = "Version %@ (build %@)";
+"Project on GitHub" = "Project on GitHub";
+"MIT License" = "MIT License";
+
+"Automatic checks" = "Automatic checks";
+"At launch and once a day." = "At launch and once a day.";
+"MacTwix update available" = "MacTwix update available";
+"A newer macOS is required." = "A newer macOS is required.";
+"Hold to quit" = "Hold to quit";
+"Hold the red button for 0.8 s, even for exceptions." = "Hold the red button for 0.8 s, even for exceptions.";
+
+"Browsers" = "Browsers";
+"Browser picker" = "Browser picker";
+"Choose which browsers appear and in what order." = "Choose which browsers appear and in what order.";
+"Clean copied links and choose where to open them." = "Clean copied links and choose where to open them.";
+"Move up" = "Move up";
+"Move down" = "Move down";
+"Main browser" = "Main browser";
+"Show picker" = "Show picker";
+"Always" = "Always";
+"Use MacTwix as the default browser." = "Use MacTwix as the default browser.";
+"Check your default browser in System Settings → Desktop & Dock." = "Check your default browser in System Settings → Desktop & Dock.";
+"%d links" = "%d links";
+"Back" = "Back";
+"Applications" = "Applications";
+"Quit apps" = "Quit apps";
+"In picker" = "In picker";

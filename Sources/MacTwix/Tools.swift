@@ -4,7 +4,7 @@ import Observation
 import UtilityCore
 
 enum Feature: String, CaseIterable {
-    case layout, paste, links, dock, dockGap, autoQuit, wheel, linear
+    case layout, paste, links, dock, dockGap, autoQuit, holdQuit, wheel, linear
     var key: String { "tool." + rawValue }
     var requiresAccess: Bool { self != .links && self != .linear && self != .dockGap }
 }
@@ -20,7 +20,9 @@ final class Tools {
     @ObservationIgnored private let text = TextActions()
     @ObservationIgnored private var mouse = MouseAcceleration()
     let autoQuit = AutoQuit()
+    let browsers = BrowserChoice()
     @ObservationIgnored private let gap = DockGapGuard()
+    @ObservationIgnored private var hold: HoldToQuit?
     @ObservationIgnored private var dock: DockClick?
     @ObservationIgnored private var tap: CFMachPort?
     @ObservationIgnored private var mask: CGEventMask = 0
@@ -60,6 +62,8 @@ final class Tools {
         if !hotKeys.set(.paste, enabled: active.contains(.paste)) { failed.insert(.paste) }
         if !gap.monitor(enabled.contains(.dockGap)) { failed.insert(.dockGap) }
         autoQuit.monitor(active.contains(.autoQuit))
+        hold = active.contains(.holdQuit) ? (hold ?? HoldToQuit()) : nil
+        browsers.reload()
         dock = active.contains(.dock) ? (dock ?? DockClick()) : nil
         updateTap()
     }
@@ -103,6 +107,8 @@ final class Tools {
         cancelTimer()
         _ = gap.monitor(false)
         autoQuit.monitor(false)
+        hold?.cancel()
+        hold = nil
         dock = nil
         invalidateTap()
         for action in HotKeys.Action.allCases { _ = hotKeys.set(action, enabled: false) }
@@ -119,7 +125,7 @@ final class Tools {
 
     private func updateTap() {
         var events = [CGEventType]()
-        if dock != nil { events += [.leftMouseDown, .leftMouseDragged, .leftMouseUp] }
+        if dock != nil || hold != nil { events += [.leftMouseDown, .leftMouseDragged, .leftMouseUp] }
         if trusted && enabled.contains(.wheel) { events.append(.scrollWheel) }
         if deadline != nil { events += [.keyDown, .keyUp, .flagsChanged] }
         let requested = events.reduce(CGEventMask(0)) { $0 | (1 << $1.rawValue) }
@@ -132,7 +138,7 @@ final class Tools {
                 let block = MainActor.assumeIsolated { owner.consume(type, event) }
                 return block ? nil : Unmanaged.passUnretained(event)
             }, userInfo: Unmanaged.passUnretained(self).toOpaque()) else {
-            failed.formUnion(enabled.intersection([.wheel, .dock]))
+            failed.formUnion(enabled.intersection([.wheel, .dock, .holdQuit]))
             if deadline != nil { cancelTimer(); cleaningFailed = true }
             return
         }
@@ -145,6 +151,7 @@ final class Tools {
     private func consume(_ type: CGEventType, _ event: CGEvent) -> Bool {
         switch type {
         case .tapDisabledByTimeout, .tapDisabledByUserInput:
+            hold?.cancel()
             if let tap { CGEvent.tapEnable(tap: tap, enable: true) }
             if deadline != nil {
                 DispatchQueue.main.async {
@@ -153,7 +160,9 @@ final class Tools {
                 }
             }
         case .scrollWheel: MouseWheel.reverse(event)
-        case .leftMouseDown, .leftMouseDragged, .leftMouseUp: dock?.handle(type, event)
+        case .leftMouseDown, .leftMouseDragged, .leftMouseUp:
+            hold?.handle(type, event)
+            dock?.handle(type, event)
         case .keyDown, .keyUp, .flagsChanged:
             // Always fail open even if the timer callback is delayed.
             if let deadline, deadline > .now, NSApp.isActive { return true }

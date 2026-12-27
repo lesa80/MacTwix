@@ -45,7 +45,7 @@
 version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Resources/Info.plist)
 gh release create "v$version" --repo lesa80/MacTwix --target "$(git rev-parse HEAD)" \
   --draft --title "MacTwix $version" --notes-file docs/RELEASE_NOTES.md \
-  build/release/MacTwix.dmg build/release/install.sh build/release/SHA256SUMS
+  build/release/MacTwix.dmg build/release/install.sh build/release/update.json build/release/SHA256SUMS
 ```
 
 Проверьте заметки и имена вложений. Опубликуйте стабильный релиз как Latest. Имя тега должно совпадать с версией в скрипте, включая префикс `v`. Путь [latest/download](https://docs.github.com/en/repositories/releasing-projects-on-github/linking-to-releases) заработает после публикации. Не заменяйте отдельные файлы уже опубликованной версии. Для нового образа соберите полный комплект с новым номером версии.
@@ -57,7 +57,7 @@ gh release create "v$version" --repo lesa80/MacTwix --target "$(git rev-parse HE
 make check-install
 ```
 
-В релиз загружаются ровно три файла из `build/release`. Шаблон `Scripts/install.sh` содержит незаполненные поля. `make release` подставляет адрес репозитория, версию и хеш DMG в готовый `build/release/install.sh`. Проверка установки использует временную папку, не запускает программу и не изменяет рабочую копию.
+В релиз загружаются четыре файла из `build/release`. Вложение `update.json` обязательно для встроенного обновления. Оно создаётся вместе с образом и содержит версию, номер сборки, минимальную версию macOS и SHA-256 образа. Шаблон `Scripts/install.sh` содержит незаполненные поля. `make release` подставляет адрес репозитория, версию и хеш DMG в готовый `build/release/install.sh`. Проверка установки использует временную папку, не запускает программу и не изменяет рабочую копию.
 
 Для установки без GitHub и сети выполните в корне проекта после сборки комплекта одну команду.
 

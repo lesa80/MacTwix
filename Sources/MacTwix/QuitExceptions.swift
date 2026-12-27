@@ -15,7 +15,7 @@ struct QuitExceptions: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Button(action: back) { Label(tr("Windows"), systemImage: "chevron.left") }
+                Button(action: back) { Label(tr("Quit apps"), systemImage: "chevron.left") }
                     .buttonStyle(.link)
                 Spacer()
                 Button { list.revision += 1 } label: {

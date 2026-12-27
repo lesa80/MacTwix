@@ -2,7 +2,7 @@
 # Invoked from the signed bundle. Only the disk image comes from GitHub.
 set -euo pipefail
 export PATH=/usr/bin:/bin:/usr/sbin:/sbin
-target=$1 stage=$2 version=$3 digest=$4
+target=$1 stage=$2 version=$3 digest=$4 build=$5
 [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$digest" =~ ^[a-f0-9]{64}$ ]]
 [[ -d "$target" && ! -L "$target" && -d "$stage" && ! -L "$stage" ]]
 plist() { /usr/libexec/PlistBuddy -c "Print :$2" "$1/Contents/Info.plist"; }
@@ -22,4 +22,4 @@ codesign --verify --deep --strict -R="$requirement" MacTwix.app
 [[ $(plist MacTwix.app CFBundleShortVersionString) == "$version" ]]
 old=$(plist "$target" CFBundleVersion)
 new=$(plist MacTwix.app CFBundleVersion)
-[[ "$old" =~ ^[0-9]+$ && "$new" =~ ^[0-9]+$ && "$new" -gt "$old" ]]
+[[ "$old" =~ ^[0-9]+$ && "$new" =~ ^[0-9]+$ && "$new" == "$build" && "$new" -gt "$old" ]]

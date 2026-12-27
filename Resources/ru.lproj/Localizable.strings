@@ -5,7 +5,7 @@
 "Waiting for Now Playing" = "Ожидание данных о воспроизведении";
 "Approve in Login Items…" = "Разрешить в объектах входа…";
 "Launch at login" = "Запускать при входе";
-"About MacTwix" = "О MacTwix";
+"About" = "О программе";
 "Quit MacTwix" = "Выйти из MacTwix";
 "Quit MacTwix?" = "Выйти из MacTwix?";
 "Your utilities will stop until you reopen MacTwix." = "Утилиты перестанут работать до следующего запуска MacTwix.";
@@ -92,12 +92,12 @@
 "Paste text using the style of the document you are editing." = "Вставляйте текст в стиле документа, с которым работаете.";
 "Automatically remove tracking parameters from a single URL copied to the clipboard." = "Автоматически удаляйте рекламные метки при копировании одной ссылки.";
 "Minimize a window with a second click on the app in the Dock." = "Сворачивайте окно повторным кликом по значку активного приложения в Dock.";
-"Manage startup and access to macOS features." = "Настройте запуск, проверьте разрешения и обновления MacTwix.";
+"Manage startup and access to macOS features." = "Настройте запуск при входе и проверьте разрешения.";
 
 "Updates" = "Обновления";
 "Check" = "Проверить";
 "Update" = "Обновить";
-"Check GitHub for updates." = "Проверка на GitHub";
+"Check GitHub for updates." = "Стабильные версии с GitHub";
 "Downloading and verifying…" = "Загрузка и проверка…";
 "Checking GitHub…" = "Проверяем GitHub…";
 "Version %@ • Restarts MacTwix" = "Версия %@ с перезапуском MacTwix";
@@ -119,3 +119,32 @@
 "Turn on an exception to keep the app running after its last window closes. Applies to all its windows." = "Включите переключатель, чтобы приложение продолжало работать после закрытия всех его окон.";
 "No open windows" = "Нет открытых окон";
 "No available windows" = "Нет доступных окон";
+
+"Eight utilities for the macOS menu bar." = "Восемь утилит в строке меню macOS.";
+"Version %@ (build %@)" = "Версия %@ (сборка %@)";
+"Project on GitHub" = "Проект на GitHub";
+"MIT License" = "Лицензия MIT";
+
+"Automatic checks" = "Автопроверка обновлений";
+"At launch and once a day." = "При запуске и раз в сутки.";
+"MacTwix update available" = "Доступно обновление MacTwix";
+"A newer macOS is required." = "Нужна более новая версия macOS.";
+"Hold to quit" = "Выход по удержанию";
+"Hold the red button for 0.8 s, even for exceptions." = "Удерживайте красную кнопку 0,8 с. Действует и для исключений.";
+
+"Browsers" = "Браузеры";
+"Browser picker" = "Выбор браузера";
+"Choose which browsers appear and in what order." = "Выберите браузеры и порядок их отображения.";
+"Clean copied links and choose where to open them." = "Очищайте скопированные ссылки и выбирайте браузер для открытия.";
+"Move up" = "Переместить вверх";
+"Move down" = "Переместить вниз";
+"Main browser" = "Основной браузер";
+"Show picker" = "Показывать выбор";
+"Always" = "Всегда";
+"Use MacTwix as the default browser." = "Назначить MacTwix браузером по умолчанию.";
+"Check your default browser in System Settings → Desktop & Dock." = "Проверьте браузер по умолчанию в настройках рабочего стола и Dock.";
+"%d links" = "Ссылок: %d";
+"Back" = "Назад";
+"Applications" = "Приложения";
+"Quit apps" = "Завершение";
+"In picker" = "В меню выбора";

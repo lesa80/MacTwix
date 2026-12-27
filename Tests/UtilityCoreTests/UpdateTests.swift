@@ -4,18 +4,19 @@ import Testing
 
 @Test func stableUpdates() throws {
     let hash = String(repeating: "a", count: 64)
-    func parse(_ tag: String, digest: String = hash, draft: Bool = false, preview: Bool = false) throws -> UpdateRelease? {
+    func parse(_ version: String, digest: String = hash, build: Int = 29, os: String = "26.0") throws -> UpdateRelease? {
         let json = """
-        {"tag_name":"\(tag)","draft":\(draft),"prerelease":\(preview),
-         "assets":[{"name":"MacTwix.dmg","digest":"sha256:\(digest)"}]}
+        {"version":"\(version)","build":\(build),"sha256":"\(digest)","minimumOS":"\(os)"}
         """
-        return try UpdateRelease.available(in: Data(json.utf8), current: "2.0.9")
+        return try UpdateRelease.available(in: Data(json.utf8), current: "2.0.9", build: 28,
+            os: OperatingSystemVersion(majorVersion: 26, minorVersion: 1, patchVersion: 0))
     }
-    #expect(try parse("v2.0.10")?.checksum == hash)
-    #expect(try parse("v2.0.9") == nil)
-    #expect(try parse("v2.0.8") == nil)
-    #expect(try parse("v3.0.0", draft: true) == nil)
-    #expect(try parse("v3.0.0", preview: true) == nil)
-    #expect(throws: URLError.self) { try parse("v3.0.0", digest: "abc") }
-    #expect(throws: URLError.self) { try parse("v3.0.0/other") }
+    #expect(try parse("2.0.10")?.sha256 == hash)
+    #expect(try parse("2.0.9") == nil)
+    #expect(try parse("2.0.8") == nil)
+    #expect(throws: UpdateRelease.Failure.self) { try parse("3.0.0", os: "26.1.1") }
+    #expect(throws: URLError.self) { try parse("3.0.0", digest: "abc") }
+    #expect(throws: URLError.self) { try parse("3.0.0/other") }
+    #expect(throws: URLError.self) { try parse("3.0.0", build: 28) }
+    #expect(throws: URLError.self) { try parse("3.0.0-beta") }
 }

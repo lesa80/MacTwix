@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum SettingsSection: String, CaseIterable {
-    case media, trackpad, mouse, keyboard, layout, clipboard, links, windows, general
+    case media, trackpad, mouse, keyboard, layout, clipboard, links, windows, quitting, general, about
 
     var title: String {
         switch self {
@@ -11,9 +11,11 @@ enum SettingsSection: String, CaseIterable {
         case .keyboard: tr("Keyboard")
         case .layout: tr("Layout")
         case .clipboard: tr("Clipboard")
-        case .links: tr("Links")
+        case .links: tr("Browsers")
+        case .quitting: tr("Quit apps")
         case .windows: tr("Windows")
         case .general: tr("General")
+        case .about: tr("About")
         }
     }
 
@@ -25,9 +27,11 @@ enum SettingsSection: String, CaseIterable {
         case .keyboard: "keyboard"
         case .layout: "globe"
         case .clipboard: "clipboard"
-        case .links: "link"
+        case .links: "safari"
+        case .quitting: "xmark.app.fill"
         case .windows: "macwindow.on.rectangle"
         case .general: "gearshape"
+        case .about: "info.circle"
         }
     }
 
@@ -39,9 +43,11 @@ enum SettingsSection: String, CaseIterable {
         case .layout: .indigo
         case .clipboard: .pink
         case .links: .green
+        case .quitting: .orange
         case .media: .purple
         case .windows: .cyan
         case .general: .gray
+        case .about: .blue
         }
     }
 
@@ -49,6 +55,7 @@ enum SettingsSection: String, CaseIterable {
     var shortcut: String {
         switch self {
         case .general: "1"
+        case .about: "0"
         case .media: "2"
         case .trackpad: "3"
         case .mouse: "4"
@@ -57,12 +64,14 @@ enum SettingsSection: String, CaseIterable {
         case .clipboard: "7"
         case .links: "8"
         case .windows: "9"
+        case .quitting: "e"
         }
     }
 }
 
 struct SettingsSidebar: View {
     let model: UtilitiesModel
+    private let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""
     private let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
 
     var body: some View {
@@ -72,17 +81,19 @@ struct SettingsSidebar: View {
                     .resizable().frame(width: 46, height: 46).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("MacTwix").font(.system(size: 17, weight: .semibold, design: .rounded))
-                    Text(String(format: tr("Version %@"), version))
+                    Text("\(version) (\(build))")
+                        .accessibilityLabel(String(format: tr("Version %@ (build %@)"), version, build))
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }
             .padding(.leading, 3)
             group(tr("Controls"), [.trackpad, .mouse, .keyboard])
-            group(tr("Text"), [.layout, .clipboard, .links])
-            group(tr("System"), [.media, .windows])
+            group(tr("Text"), [.layout, .clipboard])
+            group(tr("Applications"), [.media, .links, .windows, .quitting])
             Spacer(minLength: 4)
             Divider().padding(.horizontal, 7).padding(.bottom, 2)
             navigationRow(.general)
+            navigationRow(.about)
             Button { (NSApp.keyWindow as? AppWindow)?.confirmQuit() } label: {
                 row(tr("Quit"), symbol: "power", selected: false)
             }
@@ -90,8 +101,8 @@ struct SettingsSidebar: View {
             .help(tr("Quit MacTwix") + "  ⌘Q")
             .accessibilityLabel(tr("Quit MacTwix"))
         }
-        .padding(.horizontal, 10).padding(.top, 4).padding(.bottom, 12)
-        .frame(width: 184)
+        .padding(.horizontal, 10).padding(.top, 4).padding(.bottom, 8)
+        .frame(width: 200)
         .background {
             LinearGradient(colors: [.blue.opacity(0.11), .indigo.opacity(0.08)],
                            startPoint: .topLeading, endPoint: .bottomTrailing)
@@ -120,10 +131,11 @@ struct SettingsSidebar: View {
         case .mouse: !model.tools.enabled.isDisjoint(with: [.wheel, .linear])
         case .keyboard: model.tools.remaining > 0
         case .layout: model.tools.enabled.contains(.layout)
-        case .clipboard: model.tools.enabled.contains(.paste)
-        case .links: model.tools.enabled.contains(.links)
-        case .windows: !model.tools.enabled.isDisjoint(with: [.dock, .dockGap, .autoQuit])
-        case .general: nil
+        case .clipboard: !model.tools.enabled.isDisjoint(with: [.paste, .links])
+        case .links: model.tools.browsers.isDefault
+        case .windows: !model.tools.enabled.isDisjoint(with: [.dock, .dockGap])
+        case .quitting: !model.tools.enabled.isDisjoint(with: [.autoQuit, .holdQuit])
+        case .general, .about: nil
         }
     }
 
@@ -173,22 +185,8 @@ private struct SidebarButtonStyle: ButtonStyle {
 extension SettingsSection {
     var requiresAccess: Bool {
         switch self {
-        case .mouse, .keyboard, .layout, .clipboard, .windows: true
+        case .mouse, .keyboard, .layout, .clipboard, .windows, .quitting: true
         default: false
-        }
-    }
-
-    var summary: String {
-        switch self {
-        case .media: tr("Choose what opens when no app is using Play/Pause.")
-        case .trackpad: tr("Use a physical three-finger click as the middle mouse button.")
-        case .mouse: tr("Adjust the wheel and pointer independently of the trackpad.")
-        case .keyboard: tr("Temporarily pause typing while you wipe the keys.")
-        case .layout: tr("Fix text typed with the wrong keyboard layout without retyping it.")
-        case .clipboard: tr("Paste text using the style of the document you are editing.")
-        case .links: tr("Automatically remove tracking parameters from a single URL copied to the clipboard.")
-        case .windows: tr("Manage windows and the space above the Dock.")
-        case .general: tr("Manage startup and access to macOS features.")
         }
     }
 }

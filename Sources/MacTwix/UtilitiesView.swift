@@ -8,10 +8,14 @@ final class UtilitiesModel {
         didSet {
             guard section != oldValue else { return }
             tools.finishCleaning()
+            demoStart = Date()
             clicks = 0
             UserDefaults.standard.set(section.rawValue, forKey: "settingsTab")
         }
     }
+    var presented = false
+    var demoStart = Date()
+    var showBrowsers = false
     var exceptionList: ExceptionList?
     let tools = Tools()
     let updater = Updater()
@@ -45,97 +49,32 @@ struct UtilitiesView: View {
     let toggleLogin: () -> Void
     let choose: () -> Void
     let openPlayer: () -> Void
-    let about: () -> Void
     let access: () -> Void
 
     var body: some View {
         HStack(spacing: 0) {
             SettingsSidebar(model: model)
-            if let list = model.exceptionList, model.section == .windows {
+            if let list = model.exceptionList, model.section == .quitting {
                 QuitExceptions(autoQuit: tools.autoQuit, list: list) { model.exceptionList = nil }
+            } else if model.showBrowsers && model.section == .links {
+                BrowserSettings(choice: tools.browsers) { model.showBrowsers = false }
             } else { detail }
         }
-        .frame(height: 438)
-        .modifier(WindowSurface(width: 644))
-        .onChange(of: model.section) { model.exceptionList = nil }
+        .frame(height: 508)
+        .modifier(WindowSurface(width: 696))
+        .onChange(of: model.section) { model.exceptionList = nil; model.showBrowsers = false }
         .onChange(of: model.middleEnabled) { model.clicks = 0 }
     }
 
     private var tools: Tools { model.tools }
 
     private var detail: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            VStack(alignment: .leading, spacing: 8) {
-                Text(model.section.title)
-                    .font(.system(size: 24, weight: .semibold))
-                    .accessibilityAddTraits(.isHeader)
-                Text(model.section.summary)
-                    .font(.body).foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, minHeight: 36, alignment: .topLeading)
-            }
-            .padding(.bottom, 10)
-            VStack(spacing: 0) {
-                switch model.section {
-                case .general:
-                    setting("power", .blue, tr("Launch at login"), tr("Start quietly in the menu bar."),
-                            model.loginEnabled, toggleLogin)
-                    Divider()
-                    permission
-                    Divider()
-                    updates
-                case .media:
-                    setting("playpause.fill", .indigo, tr("Play/Pause key"), tr("Open the player when the key is free."),
-                            model.mediaEnabled, toggleMedia)
-                    Divider()
-                    player
-                case .trackpad:
-                    setting("computermouse.fill", .teal, tr("Middle click"), tr("Press with three fingers until it clicks."),
-                            model.middleEnabled, toggleMiddle)
-                    Divider()
-                    clickTest
-                case .mouse:
-                    tool(.wheel, "arrow.up.arrow.down", .blue, "Reverse wheel", "Invert horizontal and vertical scrolling.")
-                    Divider()
-                    tool(.linear, "cursorarrow.motionlines", .teal, "Disable acceleration", "Keep pointer speed consistent.")
-                case .keyboard:
-                    cleaning
-                case .layout:
-                    tool(.layout, "globe", .indigo, "Correct word or selection", "Russian (Apple) ↔ English (US)")
-                    Divider()
-                    shortcut("R")
-                case .clipboard:
-                    tool(.paste, "clipboard", .orange, "Paste plain text", "Remove fonts, colors and styles.")
-                    Divider()
-                    shortcut("V")
-                case .links:
-                    tool(.links, "link", .green, "Clean copied links", "Remove UTM tags and click IDs.")
-                    Divider()
-                    example("site.ru/page?id=8&utm_source=ad", "site.ru/page?id=8")
-                case .windows:
-                    tool(.dock, "dock.rectangle", .blue, "Minimize from Dock", "Click the active app’s icon again.")
-                    Divider()
-                    tool(.dockGap, "rectangle.bottomthird.inset.filled", .indigo, "Fix Dock gap", "Reclaim space left by a hidden Dock.")
-                    Divider()
-                    VStack(alignment: .leading, spacing: -10) {
-                        tool(.autoQuit, "xmark.app.fill", .orange, "Quit after last window", "Quit apps when their last window closes.")
-                        Button { model.exceptionList = ExceptionList() } label: {
-                            HStack(spacing: 5) {
-                                Text(tr("Exceptions"))
-                                if !tools.autoQuit.exceptions.isEmpty {
-                                    Text("(\(tools.autoQuit.exceptions.count))")
-                                }
-                                Image(systemName: "chevron.right").font(.caption)
-                            }
-                        }
-                        .buttonStyle(.link)
-                        .padding(.leading, 44)
-                        .padding(.bottom, 14)
-                    }
-                }
-            }
-            .padding(.horizontal, 16)
-            .modifier(SettingsGroup())
+        VStack(alignment: .leading, spacing: 12) {
+            Text(model.section.title)
+                .font(.system(size: 24, weight: .semibold))
+                .accessibilityAddTraits(.isHeader)
+                .padding(.bottom, 6)
+            cards
             Group {
                 if let message = issue { Label(message, systemImage: "exclamationmark.triangle").foregroundStyle(.orange) }
                 else if model.section.requiresAccess && !model.trusted {
@@ -150,12 +89,122 @@ struct UtilitiesView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
+    private func card<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        VStack(spacing: 0, content: content)
+            .padding(.horizontal, 16)
+            .modifier(SettingsGroup())
+    }
+
+    private func demo(_ scene: LaptopDemo.Scene, height: CGFloat = 102) -> some View {
+        LaptopDemo(scene: scene, running: model.presented, start: model.demoStart)
+            .frame(maxWidth: .infinity).frame(height: height)
+            .padding(.bottom, 10)
+    }
+
+    @ViewBuilder private var cards: some View {
+        switch model.section {
+        case .about:
+            card { aboutContent }
+        case .general:
+            card {
+                setting("power", .blue, tr("Launch at login"), tr("Start quietly in the menu bar."),
+                        model.loginEnabled, toggleLogin)
+                demo(.login)
+            }
+            card {
+                permission
+                demo(.access)
+            }
+        case .media:
+            card {
+                setting("playpause.fill", .indigo, tr("Play/Pause key"), tr("Open the player when the key is free."),
+                        model.mediaEnabled, toggleMedia)
+                demo(.media, height: 188)
+                Divider()
+                player
+            }
+        case .trackpad:
+            card {
+                setting("computermouse.fill", .teal, tr("Middle click"), tr("Press with three fingers until it clicks."),
+                        model.middleEnabled, toggleMiddle)
+                demo(.trackpad, height: 188)
+                Divider()
+                clickTest
+            }
+        case .mouse:
+            card {
+                tool(.wheel, "arrow.up.arrow.down", .blue, "Reverse wheel", "Invert horizontal and vertical scrolling.")
+                demo(.wheel)
+            }
+            card {
+                tool(.linear, "cursorarrow.motionlines", .teal, "Disable acceleration", "Keep pointer speed consistent.")
+                demo(.linear)
+            }
+        case .keyboard:
+            card { cleaning }
+        case .layout:
+            card {
+                tool(.layout, "globe", .indigo, "Correct word or selection", "Russian (Apple) ↔ English (US)")
+                demo(.layout, height: 188)
+                Divider()
+                shortcut("R")
+            }
+        case .clipboard:
+            card {
+                tool(.paste, "clipboard", .orange, "Paste plain text", "Remove fonts, colors and styles.")
+                demo(.paste)
+                    .overlay(alignment: .trailing) { shortcut("V", compact: true) }
+            }
+            card {
+                tool(.links, "link", .green, "Clean copied links", "Remove UTM tags and click IDs.")
+                demo(.clean)
+            }
+        case .links:
+            browserOptions
+        case .windows:
+            card {
+                tool(.dock, "dock.rectangle", .blue, "Minimize from Dock", "Click the active app’s icon again.")
+                demo(.dock)
+            }
+            card {
+                tool(.dockGap, "rectangle.bottomthird.inset.filled", .indigo, "Fix Dock gap", "Reclaim space left by a hidden Dock.")
+                demo(.gap)
+            }
+        case .quitting:
+            card {
+                tool(.autoQuit, "xmark.app.fill", .orange, "Quit after last window", "Quit apps when their last window closes.")
+                Button { model.exceptionList = ExceptionList() } label: {
+                    HStack(spacing: 4) {
+                        Text(tr("Exceptions"))
+                        if !tools.autoQuit.exceptions.isEmpty {
+                            Text("(\(tools.autoQuit.exceptions.count))")
+                        }
+                        Image(systemName: "chevron.right").font(.caption)
+                    }
+                    .font(.callout)
+                    .frame(height: 22)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.link)
+                .padding(.leading, 44)
+                .padding(.top, -13)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                demo(.quit).padding(.top, 5)
+            }
+            card {
+                tool(.holdQuit, "hand.tap.fill", .pink, "Hold to quit", "Hold the red button for 0.8 s, even for exceptions.")
+                demo(.hold)
+            }
+        }
+    }
+
     private var issue: String? {
         switch model.section {
         case .keyboard where tools.cleaningFailed: tr("Cannot pause input. Close secure fields and try again.")
         case .windows where tools.failed.contains(.dockGap): tr("Dock controls are unavailable on this Mac.")
         case .mouse where tools.failed.contains(.linear): tr("Could not change acceleration. Check your mouse settings.")
-        case .mouse where tools.failed.contains(.wheel), .windows where tools.failed.contains(.dock):
+        case .mouse where tools.failed.contains(.wheel), .windows where tools.failed.contains(.dock),
+             .quitting where tools.failed.contains(.holdQuit):
             tr("Input monitoring is unavailable. Try again.")
         case .layout where tools.failed.contains(.layout), .clipboard where tools.failed.contains(.paste):
             tr("Shortcut unavailable. Check other apps for conflicts.")
@@ -169,10 +218,12 @@ struct UtilitiesView: View {
         }
     }
 
-    private func shortcut(_ key: String) -> some View {
+    private func shortcut(_ key: String, compact: Bool = false) -> some View {
         HStack {
-            Text(tr("Shortcut")).fontWeight(.medium)
-            Spacer()
+            if !compact {
+                Text(tr("Shortcut")).fontWeight(.medium)
+                Spacer()
+            }
             ForEach(["⌃", "⌘", key], id: \.self) { part in
                 Text(part).font(.system(size: 15, weight: .medium))
                     .frame(width: 30, height: 28)
@@ -184,15 +235,6 @@ struct UtilitiesView: View {
             .accessibilityValue("Control Command " + key)
     }
 
-    private func example(_ input: String, _ output: String) -> some View {
-        VStack(alignment: .leading, spacing: 5) {
-            Text(input).foregroundStyle(.secondary)
-            Label(output, systemImage: "arrow.turn.down.right").foregroundStyle(.primary)
-        }
-        .font(.system(.callout, design: .monospaced))
-        .frame(maxWidth: .infinity, minHeight: 74, alignment: .leading)
-    }
-
     @ViewBuilder private var cleaning: some View {
         let active = tools.remaining > 0
         HStack(spacing: 12) {
@@ -202,6 +244,7 @@ struct UtilitiesView: View {
             Button(active ? tr("Unlock") : tr("Start")) { tools.clean() }
                 .buttonStyle(.glassProminent).disabled(!model.trusted)
         }.frame(height: 74)
+        demo(.keyboard, height: 188)
         Divider()
         Group {
             if active {
@@ -235,7 +278,78 @@ struct UtilitiesView: View {
             label(title, detail)
             Toggle(title, isOn: Binding(get: { enabled }, set: { if $0 != enabled { toggle() } }))
                 .labelsHidden().toggleStyle(.switch)
-        }.frame(height: 74)
+        }.frame(height: 68)
+    }
+
+    private var browserOptions: some View {
+        let choice = tools.browsers
+        return VStack(spacing: 12) {
+            card {
+                setting("globe", .blue, tr("Browser picker"),
+                        tr("Use MacTwix as the default browser."),
+                        choice.isDefault, choice.toggleDefault)
+                    .disabled(choice.changing || choice.primary == nil)
+                demo(.browser, height: 130)
+            }
+            card {
+                HStack {
+                    Text(tr("Main browser"))
+                    Spacer()
+                    Picker("", selection: Binding(get: { choice.primaryID }, set: { choice.primaryID = $0 })) {
+                        ForEach(choice.available) { browser in
+                            Text(browser.name).tag(browser.id)
+                        }
+                    }.labelsHidden().frame(width: 185).accessibilityLabel(tr("Main browser"))
+                }.frame(height: 48)
+                Divider()
+                HStack {
+                    Text(tr("Show picker"))
+                    Spacer()
+                    Picker("", selection: Binding(get: { choice.always }, set: { choice.always = $0 })) {
+                        Text("⌥ Option").tag(false)
+                        Text(tr("Always")).tag(true)
+                    }.labelsHidden().pickerStyle(.segmented).frame(width: 185).accessibilityLabel(tr("Show picker"))
+                }.frame(height: 52)
+                Divider()
+                Button {
+                    choice.reload()
+                    model.showBrowsers = true
+                } label: {
+                    HStack {
+                        Text(tr("In picker"))
+                        Spacer()
+                        Text(String(choice.available.count))
+                        Image(systemName: "chevron.right").font(.caption)
+                    }.frame(height: 48).contentShape(Rectangle())
+                }.buttonStyle(.link)
+            }
+            .disabled(!choice.isDefault && !choice.partial && choice.primary != nil)
+        }
+    }
+
+    private var aboutContent: some View {
+        VStack(spacing: 0) {
+            updates
+            Divider()
+            setting("clock.arrow.circlepath", .teal, tr("Automatic checks"), tr("At launch and once a day."),
+                    model.updater.automatic) { model.updater.automatic.toggle() }
+            demo(.updates)
+            Divider()
+            projectLink("chevron.left.forwardslash.chevron.right", tr("Project on GitHub"), "")
+            Divider()
+            projectLink("doc.plaintext", tr("MIT License"), "/blob/main/LICENSE")
+        }
+    }
+
+    private func projectLink(_ symbol: String, _ title: String, _ path: String) -> some View {
+        Link(destination: URL(string: "https://github.com/lesa80/MacTwix" + path)!) {
+            HStack(spacing: 12) {
+                Image(systemName: symbol).frame(width: 32)
+                Text(title)
+                Spacer()
+                Image(systemName: "arrow.up.right").font(.caption)
+            }.frame(height: 54).contentShape(Rectangle())
+        }.buttonStyle(.link)
     }
 
     private var updates: some View {
@@ -246,9 +360,11 @@ struct UtilitiesView: View {
             if updater.busy {
                 ProgressView().controlSize(.small)
             } else if updater.release != nil {
-                Button(tr("Update"), action: updater.perform).buttonStyle(.glassProminent)
+                Button(action: updater.check) { Image(systemName: "arrow.clockwise") }
+                    .buttonStyle(.link).help(tr("Check"))
+                Button(tr("Update"), action: updater.update).buttonStyle(.glassProminent)
             } else {
-                Button(tr("Check"), action: updater.perform).buttonStyle(.link)
+                Button(tr("Check"), action: updater.check).buttonStyle(.link)
             }
         }.frame(height: 74)
     }
@@ -335,17 +451,18 @@ struct UtilitiesView: View {
         case .clipboard:
             hint(tr("MacTwix restores the original formatting on the clipboard after pasting."))
         case .links:
-            hint(tr("Checks new copies locally. Skips signed links it recognizes, files and rich text."))
-        case .windows:
+            if tools.browsers.changeFailed || tools.browsers.partial {
+                hint(tr("Check your default browser in System Settings → Desktop & Dock."))
+            }
+        case .windows, .quitting:
             EmptyView()
         case .general:
             if model.loginStatus == .requiresApproval {
                 Button(tr("Approve in Login Items…"), action: SMAppService.openSystemSettingsLoginItems)
                     .buttonStyle(.link)
-            } else {
-                Button(tr("About MacTwix"), action: about)
-                    .buttonStyle(.link).font(.callout)
             }
+        case .about:
+            hint("© 2026 lesa80")
         case .media where model.mediaNeedsAccess, .trackpad where model.trackpadNeedsAccess:
             Button(tr("Set up Accessibility…"), action: access).buttonStyle(.glassProminent)
         case .media:
